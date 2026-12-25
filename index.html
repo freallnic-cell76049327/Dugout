@@ -1,1 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14110f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Don Pedro">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./dp-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./dp-192.png">
+<title>Don Pedro &#183; Mesas y cuentas</title>
+<style>
+:root{--bg:#14110f;--sf:#1f1a16;--sf2:#2a231d;--ink:#f6ecd9;--mute:#a39784;--line:#3a3028;--gold:#f2a900;--ok:#5fc183;--bad:#ff7a6e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,"Segoe UI",Roboto,sans-serif;padding:0 0 84px}
+.wrap{max-width:600px;margin:0 auto;padding:env(safe-area-inset-top,0) 12px 0}
+h1,h2{font-family:Impact,"Arial Narrow Bold","Arial Black",sans-serif;font-weight:400;letter-spacing:.5px;margin:0}
+h1{font-size:30px;color:var(--gold);padding:14px 0 4px}
+h2{font-size:22px;margin:10px 0}
+.mute{color:var(--mute);font-size:13px}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select{font:inherit;color:var(--ink);background:var(--sf2);border:1px solid var(--line);border-radius:8px;padding:8px;width:100%}
+.btn{background:var(--gold);color:#1b1305;border:0;border-radius:10px;padding:12px;font-weight:700;width:100%;margin-top:8px}
+.btn.sec{background:none;color:var(--gold);border:1px solid var(--gold)}
+.btn.sm{width:auto;padding:7px 12px;margin:0;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mesa{background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:left;min-height:74px}
+.mesa.open{border-color:var(--gold);background:var(--sf2)}
+.mesa b{font-family:Impact,sans-serif;font-weight:400;font-size:18px;display:block}
+.split{display:grid;grid-template-columns:92px 1fr;gap:8px;margin:8px 0}
+.cats button{display:block;width:100%;text-align:left;background:var(--sf);border:0;border-left:4px solid transparent;padding:11px 8px;font-size:13px;font-weight:600;margin-bottom:3px;border-radius:0 8px 8px 0}
+.cats button.on{background:var(--sf2);border-left-color:var(--gold);color:var(--gold)}
+.pr{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;background:var(--sf);border:1px solid var(--line);border-radius:8px;padding:9px 10px;margin-bottom:4px;text-align:left}
+.pr span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.pr b{color:var(--gold);font-size:14px;white-space:nowrap}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.q button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--sf2);font-size:18px;line-height:1}
+.q{display:flex;align-items:center;gap:6px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--sf);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0))}
+nav button{flex:1;border:0;background:none;color:var(--mute);padding:10px 2px;font-size:13px;border-radius:8px}
+nav button.on{color:#1b1305;background:var(--gold);font-weight:700}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet>div{background:var(--bg);width:100%;max-width:600px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
+.ticket{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;background:#fff;color:#111;padding:14px;max-width:320px;margin:0 auto 10px;border-radius:4px}
+.ticket .t{display:flex;justify-content:space-between;gap:8px}
+.ticket hr{border:0;border-top:1px dashed #777;margin:8px 0}
+.ct{display:grid;grid-template-columns:1.6fr 1fr 1fr .8fr 1fr .8fr;gap:4px;align-items:center;font-size:12px;margin-bottom:4px}
+.ct input{padding:6px 4px;text-align:center;font-size:14px}
+.hd{color:var(--mute);font-size:11px;text-align:center}
+.neg{color:var(--bad);font-weight:700}.pos{color:var(--ok);font-weight:700}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--gold);color:#1b1305;padding:9px 14px;border-radius:99px;font-size:14px;z-index:40}
+.inf{background:#fff;color:#111;padding:14px;border-radius:6px;font-size:13px}.inf table{width:100%;border-collapse:collapse}.inf td,.inf th{padding:4px 3px;border-bottom:1px dashed #999;text-align:left}.inf td:last-child,.inf th:last-child{text-align:right}
+@media print{body>*:not(#modal){display:none!important}.sheet{position:static;background:none}.sheet>div{background:none;padding:0;max-height:none}.noprint{display:none!important}.ticket{width:58mm;max-width:58mm;font-size:11px;margin:0;padding:2mm}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<nav id="nav"></nav>
+<div id="modal"></div>
+<script>
+var K='donpedro-v1',S,view='mesas',tid=null,cat='cerveza';
+// id, nombre, corto, va a cocina, lleva inventario
+var CATS=[['cerveza','Cervezas','Cervezas',0,1],['ceviche','Ceviches','Ceviches',1,0],['antojo','Antojitos','Antojitos',1,0],['fuerte','Platos fuertes','Fuertes',1,0],['extra','Extras','Extras',1,0],['bebida','Bebidas','Bebidas',0,1],['licor','Licores','Licores',0,1]];
+function C(id){return CATS.filter(function(c){return c[0]==id})[0]||['x','Otros','Otros',0,0]}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function $(n){return Number(n)||0}
+function money(n){return 'C$'+$(n).toLocaleString('es-NI')}
+function uid(){return Math.random().toString(36).slice(2,9)}
+function hora(){return new Date().toLocaleTimeString('es-NI',{hour:'2-digit',minute:'2-digit'})}
+function seed(){
+  var n=0,P=[];
+  function a(c,nm,pr,v,inv){P.push({id:'p'+(n++),cat:c,name:nm,price:pr,v:v||null,inv:inv==null?C(c)[4]==1:inv})}
+  a('cerveza','To\u00f1a',0);a('cerveza','Victoria Cl\u00e1sica',0);a('cerveza','Victoria Frost',0);a('cerveza','To\u00f1a litro',0);
+  a('cerveza','Cubetazo To\u00f1a',0,null,false);a('cerveza','Cubetazo Victoria Cl\u00e1sica',0,null,false);a('cerveza','Cubetazo Victoria Frost',0,null,false);
+  [['Caldosas',60],['Ceviche corvina',150],['Ceviche mixto',200],['Canchas negras',150],['C\u00f3ctel mixto',250]].forEach(function(x){a('ceviche',x[0],x[1])});
+  [['Coraz\u00f3n asado',200],['Alitas picante',270],['Alitas rostizadas',270],['Alitas a la barbacoa',270],['Cerdo asado',250],['Pollo rostizado',270],['Pollo asado',270],['Pollo empanizado',270],['Tostones con queso',200],['Cazuelitas con chorizo',270],['Cizuelitas, frijoles, queso y tortilla',270],['Filete de res con tajada',300],['Deditos de pollo',270],['Deditos de pescado',270],['Tajadas con queso',200],['Maduro con queso',200],['Costillas de cerdo',270],['Hamburguesas',100],['Hot dog',80]].forEach(function(x){a('antojo',x[0],x[1])});
+  a('antojo','Tostones mixtos',300,[['Cerdo',300],['Pollo',300]]);
+  [['Pollo Gordon Blue',400],['Jalape\u00f1o de res',400],['Churrasco de res',400],['Bistec encebollado',400],['Nachos mixtos (pollo y cerdo)',350],['Chilaquiles',320]].forEach(function(x){a('fuerte',x[0],x[1])});
+  a('fuerte','Variado',750,[['Mediano (4 personas)',750],['Grande (8 personas)',1500]]);
+  [['Arroz',30],['Gallo pinto',30],['Ensalada de repollo',50],['Ensalada de lechuga',70],['Queso',60],['Papas',60],['Tost\u00f3n',30],['Maduro',50],['Crema',30]].forEach(function(x){a('extra',x[0],x[1])});
+  [['Agua Fuente Pura',25],['Gasificada Fuente Pura',30],['Jugo Kerns',25],['Gaseosa 12 onz',35],['Soda 12 onz vidrio',35],['Soda desechable 1/2 lit.',40]].forEach(function(x){a('bebida',x[0],x[1])});
+  var m=[];for(var i=1;i<=10;i++)m.push({id:'m'+i,n:'Mesa '+i,mesero:'',items:[]});
+  return{p:P,m:m,meseros:['Mesero 1','Mesero 2'],sales:[],ct:{t0:Date.now(),ini:{},add:{},fin:{}}}
+}
+function link(){S.sales.forEach(function(x,k){if(!x.n)x.n=k+1;if(x.ef==null){x.ef=x.total;x.tj=0}});S.seq=Math.max(S.seq||1,S.sales.reduce(function(a,x){return Math.max(a,x.n)},0)+1);S.p.forEach(function(c){if(c.eq||c.name.indexOf('Cubetazo ')!==0)return;var t=S.p.filter(function(x){return x.name==c.name.slice(9)&&x.id!=c.id})[0];if(t)c.eq={id:t.id,n:6}})}
+function load(){try{var s=JSON.parse(localStorage.getItem(K));if(s&&s.p)return s}catch(e){}return seed()}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function toast(t){var d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},1800)}
+function dn(p){return p.name+(p.pres?' ('+p.pres+')':'')}
+function pid(i){return S.p.filter(function(p){return p.id==i})[0]}
+function mesa(){return S.m.filter(function(m){return m.id==tid})[0]}
+function tot(m){return m.items.reduce(function(a,i){return a+i.q*i.pr},0)}
+function go(v){view=v;tid=null;render()}
+function abrir(id){tid=id;view='mesas';render()}
 
+function render(){
+  var h='';
+  if(tid)h=vMesa();else if(view=='mesas')h=vMesas();else if(view=='conteo')h=vConteo();else if(view=='prod')h=vProd();else h=vCaja();
+  document.getElementById('app').innerHTML=h;
+  document.getElementById('nav').innerHTML=[['mesas','Mesas'],['conteo','Conteo'],['prod','Productos'],['caja','Caja']].map(function(t){return '<button class="'+(view==t[0]&&!tid||view==t[0]&&tid&&t[0]=='mesas'?'on':'')+'" onclick="go(\''+t[0]+'\')">'+t[1]+'</button>'}).join('');
+}
+function vMesas(){
+  var h='<h1>Don Pedro</h1><div class="mute" style="margin-bottom:8px">Toca una mesa para tomar el pedido</div><div class="grid">';
+  S.m.forEach(function(m){var t=tot(m);h+='<button class="mesa '+(m.items.length?'open':'')+'" onclick="abrir(\''+m.id+'\')"><b>'+esc(m.n)+'</b><span class="mute">'+(m.mesero?esc(m.mesero):'Sin mesero')+'</span><div style="color:var(--gold);font-weight:700">'+(t?money(t):'Libre')+'</div></button>'});
+  return h+'</div><button class="btn sec" onclick="addMesa()">+ Agregar mesa</button>';
+}
+function addMesa(){var n=S.m.length+1;S.m.push({id:'m'+uid(),n:'Mesa '+n,mesero:'',items:[]});save();render()}
+function vMesa(){
+  var m=mesa(),h='<div class="row" style="padding-top:12px"><button class="btn sec sm" onclick="tid=null;render()">\u2039 Mesas</button><h2 style="margin:0">'+esc(m.n)+'</h2><b style="color:var(--gold)">'+money(tot(m))+'</b></div>';
+  h+='<select style="margin-top:8px" onchange="setMesero(this.value)"><option value="">\u00bfQui\u00e9n atiende?</option>'+S.meseros.map(function(x){return '<option'+(x==m.mesero?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select>';
+  h+='<div class="split"><div class="cats">'+CATS.map(function(c){return '<button class="'+(cat==c[0]?'on':'')+'" onclick="cat=\''+c[0]+'\';render()">'+c[2]+'</button>'}).join('')+'</div><div>';
+  var L=S.p.filter(function(p){return p.cat==cat});
+  if(!L.length)h+='<div class="mute" style="padding:12px">Sin productos. Agr\u00e9galos en Productos.</div>';
+  L.forEach(function(p){var n=cnt(p.id);h+='<div class="pr"><div style="min-width:0"><div style="font-size:14px;line-height:1.2">'+esc(dn(p))+'</div><div class="mute" style="color:var(--gold)">'+(p.v?'con opciones':p.price?money(p.price):'sin precio')+'</div></div><div class="q"><button onclick="dec(\''+p.id+'\')">\u2212</button><b style="min-width:20px;text-align:center'+(n?';color:var(--gold)':'')+'">'+n+'</b><button onclick="tap(\''+p.id+'\')">+</button></div></div>'});
+  h+='</div></div><h2>Pedido</h2>';
+  if(!m.items.length)h+='<div class="mute">A\u00fan no hay productos.</div>';
+  m.items.forEach(function(i,x){h+='<div class="card"><div class="row"><div style="min-width:0"><div>'+esc(i.name)+(i.sent?' <span class="mute">\u00b7 en cocina</span>':'')+'</div><div class="mute">'+money(i.pr)+(i.note?' \u00b7 '+esc(i.note):'')+'</div></div><div class="q"><button onclick="qty('+x+',-1)">\u2212</button><b>'+i.q+'</b><button onclick="qty('+x+',1)">+</button><button onclick="note('+x+')">\u270e</button></div></div></div>'});
+  if(m.items.length){h+='<button class="btn sec" onclick="cocina()">Enviar a cocina</button><button class="btn sec" onclick="cambiar()">Cambiar o juntar mesa</button><button class="btn" onclick="cuenta()">Ver cuenta y cobrar \u00b7 '+money(tot(m))+'</button>'}
+  return h;
+}
+function setMesero(v){mesa().mesero=v;save();render()}
+function tap(id){
+  var p=pid(id);
+  if(p.v){var h='<div class="sheet" onclick="closeM()"><div onclick="event.stopPropagation()"><h2>'+esc(p.name)+'</h2>'+p.v.map(function(v,i){return '<button class="pr" onclick="add(\''+id+'\','+i+');closeM()"><span>'+esc(v[0])+'</span><b>'+money(v[1])+'</b></button>'}).join('')+'</div></div>';document.getElementById('modal').innerHTML=h;return}
+  add(id,-1);
+}
+function cnt(id){return mesa().items.filter(function(i){return i.pid==id}).reduce(function(a,i){return a+i.q},0)}
+function dec(id){
+  var m=mesa(),x=-1;m.items.forEach(function(i,k){if(i.pid==id&&!i.sent)x=k});
+  if(x<0){if(cnt(id))toast('Ya se envi\u00f3 a cocina');return}
+  qty(x,-1);
+}
+function add(id,vi,n){
+  n=n||1;var p=pid(id),m=mesa(),nm=dn(p),pr=p.price;
+  if(vi>=0){nm+=' \u00b7 '+p.v[vi][0];pr=p.v[vi][1]}
+  if(!pr)toast('Sin precio: ponlo en Productos');
+  var f=m.items.filter(function(i){return i.pid==id&&i.name==nm&&!i.sent&&!i.note})[0];
+  if(f)f.q+=n;else m.items.push({pid:id,name:nm,pr:pr,q:n,note:'',sent:false});
+  save();render();
+}
+function qty(x,d){var m=mesa();m.items[x].q+=d;if(m.items[x].q<1)m.items.splice(x,1);save();render()}
+function note(x){var m=mesa(),t=prompt('Nota para cocina (ej. sin cebolla):',m.items[x].note||'');if(t!==null){m.items[x].note=t.trim();save();render()}}
+function closeM(){document.getElementById('modal').innerHTML=''}
+function ticket(m,title,items,foot,t,ex){var d=new Date(t||Date.now());
+  var h='<div class="ticket"><div style="text-align:center"><b>BAR Y RESTAURANTE DON PEDRO</b><br>'+title+'</div><hr>'+esc(m.n)+(m.mesero?' \u00b7 '+esc(m.mesero):'')+'<br>'+d.toLocaleDateString('es-NI')+' '+d.toLocaleTimeString('es-NI',{hour:'2-digit',minute:'2-digit'})+'<hr>';
+  items.forEach(function(i){h+='<div class="t"><span>'+i.q+' '+esc(i.name)+'</span>'+(foot?'<span>'+money(i.q*i.pr)+'</span>':'')+'</div>'+(i.note?'<div>&nbsp;&nbsp;\u00bb '+esc(i.note)+'</div>':'')});
+  return h+'<hr>'+(foot?'<div class="t"><b>TOTAL</b><b>'+money(tot({items:items}))+'</b></div>'+(ex||'')+'<div style="text-align:center;margin-top:8px">\u00a1Gracias por su visita!</div>':'')+'</div>';
+}
+function cocina(){
+  var m=mesa(),k=m.items.filter(function(i){return !i.sent&&C(pid(i.pid).cat)[3]});
+  if(!k.length){toast('Nada nuevo para cocina');return}
+  document.getElementById('modal').innerHTML='<div class="sheet"><div>'+ticket(m,'COMANDA COCINA',k,false)+'<button class="btn noprint" onclick="window.print()">Imprimir comanda</button><button class="btn sec noprint" onclick="closeM()">Cerrar</button></div></div>';
+  k.forEach(function(i){i.sent=true});save();
+}
+function pad4(n){return ('000'+n).slice(-4)}
+function payTxt(s){var e=s.ef==null?s.total:s.ef,t=s.tj||0;return t==0?'Efectivo':e==0?'Tarjeta':'Efec. '+money(e)+' / Tarj. '+money(t)}
+function cuenta(){
+  var m=mesa();
+  document.getElementById('modal').innerHTML='<div class="sheet"><div>'+ticket(m,'CUENTA No. '+pad4(S.seq||1),m.items,true)+'<button class="btn sec noprint" onclick="window.print()">Imprimir cuenta</button><button class="btn sec noprint" onclick="wspC()">Enviar por WhatsApp</button><div class="mute noprint" style="margin-top:12px">\u00bfC\u00f3mo pag\u00f3 el cliente?</div><div class="grid noprint"><button class="btn" onclick="cobrar(\'ef\')">Efectivo</button><button class="btn" onclick="cobrar(\'tj\')">Tarjeta</button></div><button class="btn sec noprint" onclick="cobrar(\'mx\')">Mixto (efectivo y tarjeta)</button><button class="btn sec noprint" onclick="closeM()">Volver</button></div></div>';
+}
+function cobrar(f){
+  var m=mesa(),T=tot(m),ef=T,tj=0;
+  if(f=='tj'){ef=0;tj=T}
+  if(f=='mx'){var x=prompt('\u00bfCu\u00e1nto pag\u00f3 en efectivo? Cuenta: '+money(T));if(x===null)return;x=Number(x);if(isNaN(x)||x<0||x>T){toast('Monto no v\u00e1lido');return}ef=x;tj=T-x}
+  var n=S.seq||1;S.seq=n+1;
+  S.sales.push({n:n,t:Date.now(),mesa:m.n,mesero:m.mesero||'Sin mesero',total:T,ef:ef,tj:tj,items:m.items.map(function(i){return{pid:i.pid,name:i.name,q:i.q,pr:i.pr}})});
+  m.items=[];m.mesero='';save();closeM();tid=null;render();toast('Cuenta '+pad4(n)+' cobrada');
+}
+function wspTxt(m,title,items,t,pago){
+  var d=new Date(t||Date.now()),L=['*BAR Y RESTAURANTE DON PEDRO*',title,m.n+(m.mesero?' - '+m.mesero:''),d.toLocaleDateString('es-NI')+' '+d.toLocaleTimeString('es-NI',{hour:'2-digit',minute:'2-digit'}),'------------------'];
+  items.forEach(function(i){L.push(i.q+' '+i.name+'  '+money(i.q*i.pr))});
+  L.push('------------------','*TOTAL: '+money(tot({items:items}))+'*');if(pago)L.push('Pago: '+pago);L.push('\u00a1Gracias por su visita!');
+  return L.join('\n');
+}
+function wspGo(t){window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}
+function wspC(){var m=mesa();wspGo(wspTxt(m,'CUENTA No. '+pad4(S.seq||1),m.items))}
+function wspS(i){var s=S.sales[i];wspGo(wspTxt({n:s.mesa,mesero:s.mesero=='Sin mesero'?'':s.mesero},'COPIA - CUENTA No. '+pad4(s.n),s.items,s.t,payTxt(s)))}
+function cambiar(){
+  var m=mesa();
+  document.getElementById('modal').innerHTML='<div class="sheet" onclick="closeM()"><div onclick="event.stopPropagation()"><h2>Pasar '+esc(m.n)+' a...</h2>'+S.m.filter(function(x){return x.id!=m.id}).map(function(x){return '<button class="pr" onclick="mover(\''+x.id+'\')"><span>'+esc(x.n)+'</span><b>'+(x.items.length?'ocupada: se juntan':'libre')+'</b></button>'}).join('')+'<button class="btn sec" onclick="closeM()">Cancelar</button></div></div>';
+}
+function mover(id){
+  var m=mesa(),t=S.m.filter(function(x){return x.id==id})[0];
+  if(t.items.length&&!confirm('Se juntar\u00e1n los pedidos de '+m.n+' con '+t.n+'. \u00bfContinuar?'))return;
+  m.items.forEach(function(i){t.items.push(i)});
+  if(!t.mesero)t.mesero=m.mesero;
+  m.items=[];m.mesero='';tid=t.id;save();closeM();render();toast('Pasado a '+t.n);
+}
+function payShort(s){var e=s.ef==null?s.total:s.ef,t=s.tj||0;return t==0?'Efectivo':e==0?'Tarjeta':'Mixto'}
+function informe(){
+  var d=new Date(),k=d.toDateString(),H=S.sales.filter(function(x){return new Date(x.t).toDateString()==k}),EF=0,TJ=0,T=0;
+  var rows=H.map(function(x){EF+=(x.ef==null?x.total:x.ef);TJ+=(x.tj||0);T+=x.total;return '<div class="t"><span>'+pad4(x.n)+' '+esc(x.mesa)+'</span><span>'+money(x.total)+'</span></div><div>&nbsp;&nbsp;'+esc(x.mesero)+' - '+payShort(x)+'</div>'}).join('');
+  document.getElementById('modal').innerHTML='<div class="sheet"><div><div class="ticket"><div style="text-align:center"><b>BAR Y RESTAURANTE DON PEDRO</b><br>INFORME DE VENTAS<br>'+d.toLocaleDateString('es-NI')+' '+d.toLocaleTimeString('es-NI',{hour:'2-digit',minute:'2-digit'})+'</div><hr>'+(rows||'Sin ventas hoy')+'<hr><div class="t"><span>Efectivo</span><span>'+money(EF)+'</span></div><div class="t"><span>Tarjeta</span><span>'+money(TJ)+'</span></div><div class="t"><b>TOTAL</b><b>'+money(T)+'</b></div><div>'+H.length+' cuentas</div></div><button class="btn noprint" onclick="window.print()">Imprimir informe</button><button class="btn sec noprint" onclick="closeM()">Cerrar</button></div></div>';
+}
+function verS(i){
+  var s=S.sales[i],m={n:s.mesa,mesero:s.mesero=='Sin mesero'?'':s.mesero},ex='<div class="t"><span>Pago</span><span>'+payTxt(s)+'</span></div>';
+  document.getElementById('modal').innerHTML='<div class="sheet"><div>'+ticket(m,'COPIA - CUENTA No. '+pad4(s.n),s.items,true,s.t,ex)+'<button class="btn noprint" onclick="window.print()">Reimprimir</button><button class="btn sec noprint" onclick="wspS('+i+')">Enviar por WhatsApp</button><button class="btn sec noprint" onclick="closeM()">Cerrar</button></div></div>';
+}
+function vendidos(){var v={};S.sales.forEach(function(s){if(s.t>=S.ct.t0)s.items.forEach(function(i){v[i.pid]=(v[i.pid]||0)+i.q;var c=pid(i.pid);if(c&&c.eq)v[c.eq.id]=(v[c.eq.id]||0)+i.q*c.eq.n})});return v}
+function vConteo(){
+  var v=vendidos(),h='<h1>Conteo f\u00edsico</h1><div class="mute" style="margin-bottom:8px">Turno desde '+new Date(S.ct.t0).toLocaleString('es-NI')+'. Solo productos con inventario.</div><div class="ct hd"><span style="text-align:left">Producto</span><span>Inicio</span><span>+Compra</span><span>Vend.</span><span>Final</span><span>Dif.</span></div>';
+  CATS.forEach(function(c){
+    var L=S.p.filter(function(p){return p.cat==c[0]&&p.inv});if(!L.length)return;
+    h+='<div class="mute" style="margin:10px 0 4px;color:var(--gold)">'+c[1]+'</div>';
+    L.forEach(function(p){
+      var ini=S.ct.ini[p.id],ad=S.ct.add[p.id],fin=S.ct.fin[p.id],vd=v[p.id]||0,d='';
+      if(fin!==undefined&&fin!==''){var x=$(ini)+$(ad)-vd-$(fin);d='<b class="'+(x>0?'neg':x<0?'pos':'')+'">'+(x>0?'\u2212'+x:x<0?'+'+(-x):'0')+'</b>'}
+      h+='<div class="ct"><span>'+esc(dn(p))+'</span>'+['ini','add','fin'].map(function(k,j){var val=S.ct[k][p.id];var inp='<input type="number" inputmode="numeric" min="0" value="'+(val==null?'':val)+'" onchange="setC(\''+k+'\',\''+p.id+'\',this.value)">';return j==2?'<span style="text-align:center">'+vd+'</span>'+inp:inp}).join('').replace(/(<input[^>]*>)(<span)/,'$1$2')+d+'</div>';
+    });
+  });
+  h+='<div class="mute" style="margin-top:8px">Dif. en rojo = faltan botellas; en verde = sobran. F\u00f3rmula: inicio + compras \u2212 vendido \u2212 final.</div><button class="btn" onclick="nuevoTurno()">Cerrar turno: el final pasa a ser el inicio</button>';
+  return h;
+}
+function setC(k,id,v){S.ct[k][id]=v===''?'':Number(v);save();render()}
+function nuevoTurno(){
+  if(!confirm('\u00bfCerrar el turno? Lo contado al final ser\u00e1 el inicio del siguiente.'))return;
+  var ini={};S.p.forEach(function(p){if(p.inv){var f=S.ct.fin[p.id];if(f!==undefined&&f!=='')ini[p.id]=f;else if(S.ct.ini[p.id]!=null)ini[p.id]=$(S.ct.ini[p.id])+$(S.ct.add[p.id])-(vendidos()[p.id]||0)}});
+  S.ct={t0:Date.now(),ini:ini,add:{},fin:{}};save();render();
+}
+function vProd(){
+  var h='<datalist id="pl"><option value="12 oz"><option value="Litro"><option value="Media"><option value="Botella"><option value="Trago"></datalist><h1>Productos</h1><div class="card"><b>Agregar producto</b><input id="np" placeholder="Nombre" style="margin-top:6px"><input id="npr" list="pl" placeholder="Presentaci\u00f3n (12 oz, Litro, Media...)" style="margin-top:6px"><div class="row" style="margin-top:6px"><input id="npp" type="number" inputmode="numeric" placeholder="Precio"><select id="npc">'+CATS.map(function(c){return '<option value="'+c[0]+'">'+c[1]+'</option>'}).join('')+'</select></div><button class="btn" onclick="addP()">Guardar producto</button></div>';
+  h+='<div class="card"><b>Meseros</b><div class="mute">'+S.meseros.map(esc).join(', ')+'</div><button class="btn sec" onclick="addMs()">+ Agregar mesero</button><button class="btn sec" onclick="delMs()">Quitar mesero</button></div>';
+  CATS.forEach(function(c){
+    var L=S.p.filter(function(p){return p.cat==c[0]});
+    h+='<h2>'+c[1]+'</h2>';if(!L.length)h+='<div class="mute">Sin productos.</div>';
+    L.forEach(function(p){
+      h+='<div class="card"><div class="row"><b style="font-size:15px">'+esc(dn(p))+'</b><span><button class="btn sm sec" onclick="setN(\''+p.id+'\')">Nombre</button> <button class="btn sm sec" onclick="delP(\''+p.id+'\')">Borrar</button></span></div>';
+      if(p.v)p.v.forEach(function(v,i){h+='<div class="row" style="margin-top:6px"><span class="mute">'+esc(v[0])+'</span><input style="width:100px" type="number" value="'+v[1]+'" onchange="setVp(\''+p.id+'\','+i+',this.value)"></div>'});
+      else h+='<div class="row" style="margin-top:6px"><span class="mute">Precio C$</span><input style="width:100px" type="number" value="'+p.price+'" onchange="setP(\''+p.id+'\',this.value)"></div>';
+      h+='<div class="row" style="margin-top:6px"><span class="mute">Presentaci\u00f3n</span><input list="pl" style="width:150px" placeholder="12 oz, Litro, Media" value="'+esc(p.pres||'')+'" onchange="setPres(\''+p.id+'\',this.value)"></div><button class="btn sm sec" style="margin-top:6px" onclick="addPres(\''+p.id+'\')">+ Otra presentaci\u00f3n</button>';
+      h+='<label class="row mute" style="margin-top:6px;justify-content:flex-start"><input type="checkbox" style="width:20px" '+(p.inv?'checked':'')+' onchange="setInv(\''+p.id+'\',this.checked)"> Lleva inventario (aparece en el conteo)</label></div>';
+    });
+  });
+  return h;
+}
+function setPres(id,v){pid(id).pres=v.trim();save();render()}
+function setN(id){var p=pid(id),n=prompt('Nombre del producto:',p.name);if(n&&n.trim()){p.name=n.trim();save();render()}}
+function addPres(id){var p=pid(id),t=prompt('Nueva presentaci\u00f3n de '+p.name+' (ej. Litro, Media, 12 oz):');if(!t||!t.trim())return;S.p.splice(S.p.indexOf(p)+1,0,{id:'p'+uid(),cat:p.cat,name:p.name,pres:t.trim(),price:0,v:null,inv:p.inv});save();render();toast('Agregada: ponle el precio')}
+function setP(id,v){pid(id).price=$(v);save()}
+function setVp(id,i,v){pid(id).v[i][1]=$(v);save()}
+function setInv(id,v){pid(id).inv=v;save()}
+function delP(id){if(confirm('\u00bfBorrar este producto?')){S.p=S.p.filter(function(p){return p.id!=id});save();render()}}
+function addP(){var n=document.getElementById('np').value.trim();if(!n){toast('Escribe el nombre');return}var c=document.getElementById('npc').value;S.p.push({id:'p'+uid(),cat:c,name:n,price:$(document.getElementById('npp').value),v:null,pres:document.getElementById('npr').value.trim(),inv:C(c)[4]==1});link();save();render();toast('Producto guardado')}
+function addMs(){var n=prompt('Nombre del mesero:');if(n&&n.trim()){S.meseros.push(n.trim());save();render()}}
+function delMs(){var n=prompt('\u00bfCu\u00e1l mesero quitas? Escribe el nombre exacto:\n'+S.meseros.join(', '));if(n){S.meseros=S.meseros.filter(function(x){return x!=n.trim()});save();render()}}
+function vCaja(){
+  var d=new Date().toDateString(),H=S.sales.filter(function(s){return new Date(s.t).toDateString()==d}),T=H.reduce(function(a,s){return a+s.total},0),bm={},bp={},EF=0,TJ=0;H.forEach(function(s){EF+=(s.ef==null?s.total:s.ef);TJ+=(s.tj||0)});
+  H.forEach(function(s){bm[s.mesero]=(bm[s.mesero]||0)+s.total;s.items.forEach(function(i){bp[i.name]=(bp[i.name]||0)+i.q})});
+  var h='<h1>Caja de hoy</h1><div class="card"><div class="mute">Ventas cobradas</div><div style="font-family:Impact,sans-serif;font-size:36px;color:var(--gold)">'+money(T)+'</div><div class="mute">'+H.length+' cuentas</div><div class="row" style="margin-top:8px"><span>Efectivo</span><b>'+money(EF)+'</b></div><div class="row"><span>Tarjeta</span><b>'+money(TJ)+'</b></div></div><h2>Por mesero</h2>';
+  var ks=Object.keys(bm);if(!ks.length)h+='<div class="mute">A\u00fan no hay ventas hoy.</div>';
+  ks.forEach(function(k){h+='<div class="card row"><span>'+esc(k)+'</span><b>'+money(bm[k])+'</b></div>'});
+  h+='<h2>M\u00e1s vendidos</h2>';
+  Object.keys(bp).sort(function(a,b){return bp[b]-bp[a]}).slice(0,10).forEach(function(k){h+='<div class="card row"><span>'+esc(k)+'</span><b>'+bp[k]+'</b></div>'});
+  h+='<h2>Cuentas de hoy (toca para reimprimir)</h2>';
+  if(!H.length)h+='<div class="mute">Sin cuentas cobradas.</div>';
+  H.slice().reverse().forEach(function(s){h+='<button class="pr" onclick="verS('+S.sales.indexOf(s)+')"><div style="min-width:0"><b>No. '+pad4(s.n)+'</b> '+esc(s.mesa)+'<div class="mute">'+new Date(s.t).toLocaleTimeString('es-NI',{hour:'2-digit',minute:'2-digit'})+' \u00b7 '+esc(s.mesero)+' \u00b7 '+payTxt(s)+'</div></div><b>'+money(s.total)+'</b></button>'});
+  return h+'<button class="btn" onclick="informe()">Informe de ventas de hoy (imprimir)</button><h2>Respaldo</h2><div class="mute">Guarda tus datos fuera del celular. Si borras los datos del navegador o cambias de tel\u00e9fono, sin respaldo se pierden.</div><button class="btn" onclick="csv()">Descargar ventas (Excel)</button><div class="mute">Una fila por producto vendido: fecha, hora, mesa, mesero, producto, cantidad, precio y subtotal.</div><button class="btn sec" onclick="respaldo()">Descargar respaldo completo</button><div class="mute">Ventas, productos, precios, meseros y conteo.</div><label class="btn sec" style="display:block;text-align:center">Restaurar respaldo<input type="file" accept=".json" style="display:none" onchange="restaurar(this)"></label><h2>Empezar de cero</h2><div class="mute">Borra las ventas de prueba, reinicia la numeraci\u00f3n en 0001 y vac\u00eda el conteo y las mesas abiertas. No toca productos, precios ni meseros.</div><button class="btn sec" style="color:var(--bad);border-color:var(--bad)" onclick="limpiar()">Borrar ventas de prueba</button>';
+}
+function limpiar(){
+  if(!confirm('Se borrar\u00e1n TODAS las ventas, el conteo y los pedidos abiertos, y la numeraci\u00f3n volver\u00e1 a 0001. Productos, precios y meseros se conservan. \u00bfContinuar?'))return;
+  if(!confirm('\u00daltima confirmaci\u00f3n: esto no se puede deshacer. \u00bfBorrar?'))return;
+  S.sales=[];S.seq=1;S.ct={t0:Date.now(),ini:{},add:{},fin:{}};S.m.forEach(function(m){m.items=[];m.mesero=''});
+  save();render();toast('Listo: todo en cero');
+}
+function bajar(n,t,m){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);toast('Archivo descargado')}
+function fechaN(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function csv(){
+  if(!S.sales.length){toast('A\u00fan no hay ventas');return}
+  var r=[['No.','Fecha','Hora','Mesa','Mesero','Pago','Producto','Cantidad','Precio','Subtotal']];
+  S.sales.forEach(function(s){var d=new Date(s.t);s.items.forEach(function(i){r.push([s.n,d.toLocaleDateString('es-NI'),d.toLocaleTimeString('es-NI',{hour:'2-digit',minute:'2-digit'}),s.mesa,s.mesero,payTxt(s),i.name,i.q,i.pr,i.q*i.pr])})});
+  bajar('ventas-donpedro-'+fechaN()+'.csv','\ufeff'+r.map(function(x){return x.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\n'),'text/csv');
+}
+function respaldo(){bajar('respaldo-donpedro-'+fechaN()+'.json',JSON.stringify(S),'application/json')}
+function restaurar(inp){
+  var f=inp.files[0];if(!f)return;var r=new FileReader();
+  r.onload=function(){try{var d=JSON.parse(r.result);if(!d.p||!d.m)throw 0;if(!confirm('Esto reemplaza los datos actuales con el respaldo. \u00bfContinuar?'))return;S=d;link();save();render();toast('Respaldo restaurado')}catch(e){toast('Archivo no v\u00e1lido')}};
+  r.readAsText(f);
+}
+S=load();link();save();render();
+</script>
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js')}
+</script>
+</body>
+</html>
