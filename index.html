@@ -392,21 +392,33 @@ function wspCuenta(){
   L.push('------------------', '*TOTAL: '+fmt(t)+'*');
   wspGo(L.join('\n'), '');
 }
-function cobrar(metodo){
-  var m = mesa(), t = mesaTotal(m);
+function cobrar(metodo, efVal, tjVal){
+  var m = mesa(), sub = mesaTotal(m), prop = calcProp(sub), tot = sub + prop;
+  var ef = (metodo==='Efectivo') ? tot : (metodo==='Mixto' ? (efVal||0) : 0);
+  var tj = (metodo==='Tarjeta') ? tot : (metodo==='Mixto' ? (tjVal||0) : 0);
+  S.seq = (S.seq || S.ventas.length || 0) + 1;
+  var noStr = String(S.seq).padStart(4, '0');
+  var ahora = new Date();
   S.ventas.push({
     id: 'V'+Date.now(),
-    fecha: new Date().toLocaleString('es-NI'),
+    no: noStr,
+    fechaISO: ahora.toISOString().slice(0,10),
+    hora: ahora.toLocaleTimeString('es-NI',{hour:'2-digit',minute:'2-digit'}),
+    fecha: ahora.toLocaleString('es-NI'),
     mesa: m.n,
-    mesero: m.mesero||'',
-    total: t,
+    mesero: m.mesero||'Sin mesero',
+    subtotal: sub,
+    propina: prop,
+    total: tot,
+    efectivo: ef,
+    tarjeta: tj,
     metodo: metodo,
     items: m.items.map(function(i){return Object.assign({},i)})
   });
   m.items = []; m.sent = {}; m.mesero = '';
+  PROP_ON = false;
   CUR_MESA = null; save(); closeM(); render();
 }
-
 // === CONTEO FÍSICO CON MINI-PANEL CAJAS + SUELTAS ===
 function soldUnits(pid){
   var total = 0;
@@ -508,21 +520,177 @@ function saveEditProd(id){
   save(); closeM(); render();
 }
 
-// === CAJA + CIERRE WHATSAPP ===
+// === CAJA + MÁS VENDIDOS + REIMPRESIÓN + RESPALDO + EXCEL ===
 function vCaja(){
-  var tot=0, ef=0, tj=0;
-  S.ventas.forEach(function(v){ tot+=v.total; if(v.metodo==='Efectivo') ef+=v.total; else tj+=v.total; });
+  var tot=0, ef=0, tj=0, prop=0;
+  var porMesero = {};
+  var masVend = {};
+  S.ventas.forEach(function(v){
+    tot += v.total;
+    prop += (v.propina||0);
+    if(v.efectivo!==undefined){ ef += v.efectivo; tj += (v.tarjeta||0); }
+    else if(v.metodo==='Efectivo') ef += v.total; else tj += v.total;
+    var ms = v.mesero || 'Sin mesero';
+    porMesero[ms] = (porMesero[ms]||0) + v.total;
+    (v.items||[]).forEach(function(i){
+      masVend[i.name] = (masVend[i.name]||0) + i.q;
+    });
+  });
+
   var h = '<div class="top-sticky"><div class="hdr"><h1>Caja del turno</h1><span class="tot">'+fmt(tot)+'</span></div></div>'+
     '<div class="card"><h2>Resumen</h2>'+
       '<p>Cuentas cobradas: <strong>'+S.ventas.length+'</strong></p>'+
       '<p>Efectivo: <strong>'+fmt(ef)+'</strong></p>'+
       '<p>Tarjeta: <strong>'+fmt(tj)+'</strong></p>'+
+      '<p>Propinas incluidas: <strong>'+fmt(prop)+'</strong></p>'+
       '<div class="row2" style="margin-top:10px">'+
         '<button class="btn ok" onclick="wspCierre()">Enviar cierre por WhatsApp</button>'+
-        '<button class="btn bad" onclick="cerrarTurno()">Nuevo turno</button>'+
+        '<button class="btn" onclick="printInforme()">Informe de ventas (imprimir)</button>'+
       '</div>'+
     '</div>';
-  S.ventas.slice().reverse().forEach(function(v){
+
+  // Por mesero
+  var msKeys = Object.keys(porMesero);
+  if(msKeys.length){
+    h += '<div class="card"><h2>Por mesero</h2>';
+    msKeys.forEach(function(k){
+      h += '<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #2b221a"><span>'+k+'</span><strong>'+fmt(porMesero[k])+'</strong></div>';
+    });
+    h += '</div>';
+  }
+
+  // Más vendidos
+  var mvArr = Object.keys(masVend).map(function(k){ return {name:k, q:masVend[k]}; }).sort(function(a,b){ return b.q - a.q; });
+  if(mvArr.length){
+    h += '<div class="card"><h2>Más vendidos</h2>';
+    mvArr.slice(0, 10).forEach(function(x){
+      h += '<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #2b221a"><span>'+x.name+'</span><strong style="color:var(--gold)">'+x.q+' u</strong></div>';
+    });
+    h += '</div>';
+  }
+
+  // Cuentas de hoy (toca para reimprimir)
+  h += '<div class="card"><h2>Cuentas de hoy (toca para reimprimir)</h2>';
+  if(!S.ventas.length){
+    h += '<div class="muted">Sin cuentas cobradas todavía.</div>';
+  }else{
+    S.ventas.slice().reverse().forEach(function(v, idx){
+      var realIdx = S.ventas.length - 1 - idx;
+      var det = v.metodo==='Mixto' ? ('Mixto (Ef '+fmt(v.efectivo)+' / Tj '+num(v.tarjeta)+')') : v.metodo;
+      var noLabel = v.no ? ('No. '+v.no+' ') : '';
+      h += '<div onclick="reimprimirVenta('+realIdx+')" style="cursor:pointer;padding:9px 8px;margin:6px 0;background:var(--sf2);border:1px solid #3c3127;border-radius:8px">'+
+        '<strong style="color:var(--gold)">'+noLabel+'</strong><strong>'+v.mesa+'</strong>'+
+        '<span style="float:right;color:var(--gold);font-weight:700">'+fmt(v.total)+'</span>'+
+        '<div class="muted">'+(v.hora||v.fecha)+' · '+(v.mesero||'Sin mesero')+' · '+det+(v.propina?' · Propina '+num(v.propina):'')+'</div>'+
+      '</div>';
+    });
+  }
+  h += '</div>';
+
+  // Respaldo y Excel
+  h += '<div class="card"><h2>Respaldo</h2>'+
+    '<p class="muted" style="margin:0 0 10px">Guarda tus datos fuera del celular. Si borras los datos del navegador o cambias de teléfono, sin respaldo se pierden.</p>'+
+    '<button class="btn" onclick="exportVentasCSV()">Descargar ventas (Excel)</button>'+
+    '<div class="muted" style="margin:4px 0 10px">Una fila por producto vendido: fecha, hora, mesa, mesero, producto, cantidad, precio y subtotal.</div>'+
+    '<button class="btn sec" style="margin-bottom:6px" onclick="descargarRespaldo()">Descargar respaldo completo</button>'+
+    '<div class="muted" style="margin:0 0 10px">Ventas, productos, precios, meseros y conteo.</div>'+
+    '<button class="btn sec" onclick="document.getElementById(\'fileResp\').click()">Restaurar respaldo</button>'+
+    '<input type="file" id="fileResp" accept=".json,application/json" style="display:none" onchange="restaurarRespaldo(this)">'+
+  '</div>';
+
+  // Empezar de cero
+  h += '<div class="card"><h2>Empezar de cero</h2>'+
+    '<button class="btn bad" onclick="cerrarTurno()">Reiniciar ventas y conteo (Nuevo turno)</button>'+
+  '</div>';
+
+  return h;
+}
+
+function reimprimirVenta(idx){
+  var v = S.ventas[idx];
+  if(!v) return;
+  var txt = CONFIG.nombre.toUpperCase()+'\n'+(v.no?'No. '+v.no+' · ':'')+v.mesa+(v.mesero?' · '+v.mesero:'')+'\n'+v.fecha+'\n--------------------------\n';
+  (v.items||[]).forEach(function(i, k){
+    var imp = (k === 0 ? fmt(i.q*i.price) : num(i.q*i.price));
+    txt += i.q+' x '+i.name+'  '+imp+'\n';
+  });
+  txt += '--------------------------\nSUBTOTAL: '+fmt(v.subtotal!==undefined?v.subtotal:v.total)+'\n';
+  if(v.propina) txt += 'PROPINA: '+num(v.propina)+'\n';
+  txt += 'TOTAL: '+fmt(v.total)+'\nPAGO: '+v.metodo+'\n\n'+(CONFIG.pie||'¡Gracias por su Visita!');
+  showM(mHead('Reimprimir · '+(v.no?'No. '+v.no:'Cuenta'))+
+    '<div class="pre-ticket">'+txt+'</div>'+
+    '<button class="btn noprint" onclick="window.print()">Imprimir copia</button>');
+}
+
+function printInforme(){
+  var tot=0, ef=0, tj=0, prop=0, porMesero={};
+  S.ventas.forEach(function(v){
+    tot += v.total; prop += (v.propina||0);
+    if(v.efectivo!==undefined){ ef += v.efectivo; tj += (v.tarjeta||0); }
+    else if(v.metodo==='Efectivo') ef += v.total; else tj += v.total;
+    var ms = v.mesero || 'Sin mesero';
+    porMesero[ms] = (porMesero[ms]||0) + v.total;
+  });
+  var txt = 'INFORME DE VENTAS\n'+CONFIG.nombre.toUpperCase()+'\n'+new Date().toLocaleString('es-NI')+'\n--------------------------\n'+
+    'Cuentas: '+S.ventas.length+'\nEfectivo: '+fmt(ef)+'\nTarjeta: '+num(tj)+'\nPropinas: '+num(prop)+'\nTOTAL: '+fmt(tot)+'\n--------------------------\nPOR MESERO:\n';
+  Object.keys(porMesero).forEach(function(k){ txt += k+': '+fmt(porMesero[k])+'\n'; });
+  showM(mHead('Informe de ventas de hoy')+
+    '<div class="pre-ticket">'+txt+'</div>'+
+    '<button class="btn noprint" onclick="window.print()">Imprimir informe</button>');
+}
+
+function exportVentasCSV(){
+  var rows = [['No','Fecha','Hora','Mesa','Mesero','Metodo','Producto','Cantidad','Precio','Subtotal']];
+  S.ventas.forEach(function(v){
+    (v.items||[]).forEach(function(i){
+      rows.push([
+        v.no||'',
+        v.fechaISO||'',
+        '"'+(v.hora||'')+'"',
+        '"'+v.mesa+'"',
+        '"'+(v.mesero||'Sin mesero')+'"',
+        v.metodo||'',
+        '"'+i.name.replace(/"/g,'""')+'"',
+        i.q,
+        i.price,
+        i.q*i.price
+      ]);
+    });
+  });
+  var csv = '\uFEFF' + rows.map(function(r){ return r.join(','); }).join('\n');
+  var blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'ventas_'+CONFIG.key+'_'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+function descargarRespaldo(){
+  var data = JSON.stringify(S, null, 2);
+  var blob = new Blob([data], {type:'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'respaldo_'+CONFIG.key+'_'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+function restaurarRespaldo(input){
+  var file = input.files && input.files[0];
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e){
+    try{
+      var obj = JSON.parse(e.target.result);
+      if(!obj.prods || !obj.mesas){ showMsg('Archivo inválido', 'Este archivo no es un respaldo válido del sistema.'); return; }
+      S = obj; save(); render();
+      showMsg('Respaldo restaurado', 'Se cargaron correctamente las ventas, productos, precios, meseros y conteo.');
+    }catch(err){
+      showMsg('Error', 'No se pudo leer el archivo de respaldo.');
+    }
+  };
+  reader.readAsText(file);
+  input.value = '';
+}  S.ventas.slice().reverse().forEach(function(v){
     h += '<div class="card" style="padding:9px 10px;margin:6px 0"><strong>'+v.mesa+'</strong> · '+v.metodo+' <span style="float:right;color:var(--gold);font-weight:700">'+fmt(v.total)+'</span><div class="muted">'+v.fecha+(v.mesero?' · '+v.mesero:'')+'</div></div>';
   });
   return h;
