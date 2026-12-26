@@ -1,27 +1,22 @@
 {
-
-"name": "Don Pedro · Mesas y cuentas",
-
-"short_name": "Don Pedro",
-
-"start_url": "./index.html",
-
-"scope": "./",
-
-"display": "standalone",
-
-"background_color": "#14110f",
-
-"theme_color": "#14110f",
-
-"icons": [
-
-{ "src": "./dp-192.png", "sizes": "192x192", "type": "image/png" },
-
-{ "src": "./dp-512.png", "sizes": "512x512", "type": "image/png" }
-
-]
-
-} 
-
-
+  "name": "Dugout · Bar y Restaurante",
+  "short_name": "Dugout",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#121212",
+  "theme_color": "#121212",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "Dou-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "Dou-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
