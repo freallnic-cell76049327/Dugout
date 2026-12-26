@@ -3,8 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="dg-192.png">
 <title>Dugout · Mesas y Cuentas</title>
 <meta name="theme-color" content="#121212">
 <style>
@@ -218,142 +216,13 @@
       margin: 0 !important;
       padding: 0 !important;
     }
-  }.fab-wrap {
-  position: fixed;
-  right: 16px;
-  bottom: 78px;
-  z-index: 60;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 10px;
-}
-.fab-menu {
-  display: none;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-}
-.fab-menu.open { display: flex; }
-.fab-item {
-  background: rgba(30, 30, 30, 0.9);
-  color: #fff;
-  border: 1px solid #f5b700;
-  border-radius: 999px;
-  padding: 10px 16px;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.5), 0 0 8px rgba(245, 183, 0, 0.2);
-  white-space: nowrap;
-}
-.fab-item.active {
-  background: #f5b700;
-  color: #111;
-  border-color: #fff;
-}
-.fab-main {
-  width: 58px;
-  height: 58px;
-  border-radius: 50%;
-  border: none;
-  background: transparent;
-  padding: 0;
-  cursor: pointer;
-  box-shadow: 0 6px 16px rgba(0,0,0,0.6);
-  transition: transform .15s ease;
-  outline: none;
-}
-.fab-main:active { transform: scale(0.92); }
-.fab-main.open { transform: rotate(15deg) scale(1.05); }
-
-/* Diseño Corcholata de Toña */
-.corcholata-toña {
-  width: 58px;
-  height: 58px;
-  border-radius: 50%;
-  position: relative;
-  background: radial-gradient(circle, #0e5a2b 55%, #053316 90%);
-  border: 2px solid #b8860b;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: visible;
-}
-.c-dentado {
-  position: absolute;
-  top: -3px; left: -3px; right: -3px; bottom: -3px;
-  border-radius: 50%;
-  border: 4px dashed #997000;
-  opacity: 0.85;
-}
-.c-centro {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #ffffff 65%, #eaeaea 100%);
-  border: 1.5px solid #073b18;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
-}
-.c-marca {
-  font-family: 'Brush Script MT', 'Georgia', cursive, serif;
-  font-size: 14px;
-  font-weight: 900;
-  color: #c00000;
-  margin-top: 1px;
-  line-height: 1;
-  letter-spacing: 0.5px;
-}
-.c-sub {
-  font-size: 6px;
-  font-weight: 800;
-  color: #073b18;
-  letter-spacing: 1px;
-  line-height: 1;
-}
-.c-palmas {
-  font-size: 7px;
-  margin-top: 1px;
-  line-height: 1;
-}
+  }
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="printArea" class="pre-ticket"></div>
-<<div class="fab-wrap noprint">
-  <div class="fab-menu" id="fabMenu">
-    <button class="fab-item" id="fabFiltro" onclick="fabAccion('abiertas')">⚡ Solo abiertas</button>
-    <button class="fab-item" onclick="fabAccion('mesa')">➕ Nueva mesa</button>
-    <button class="fab-item" onclick="fabAccion('caja')">💰 Ir a Caja</button>
-  </div>
-  <!-- Botón Tapa de Toña -->
-  <button class="fab-main" id="fabBtn" onclick="toggleFab()">
-    <div class="corcholata-toña">
-      <div class="c-dentado"></div>
-      <div class="c-centro">
-        <div class="c-marca">Toña</div>
-        <div class="c-sub">CERVEZA</div>
-        <div class="c-palmas">🌴 🌴</div>
-      </div>
-    </div>
-  </button>
-</div> <!-- Botón Tapa de Toña -->
-  <button class="fab-main" id="fabBtn" onclick="toggleFab()">
-    <div class="corcholata-toña">
-      <div class="c-dentado"></div>
-      <div class="c-centro">
-        <div class="c-marca">Toña</div>
-        <div class="c-sub">CERVEZA</div>
-        <div class="c-palmas">🌴 🌴</div>
-      </div>
-    </div>
-  </button>
-</div>
+
 <nav class="nav noprint" id="nav">
   <button id="nav-mesas" class="active" onclick="goView('mesas')">Mesas</button>
   <button id="nav-conteo" onclick="goView('conteo')">Conteo</button>
@@ -367,9 +236,9 @@ var CONFIG = {
   subtitulo: 'Bar y Restaurante',
   pieTicket: 'Gracias por preferirnos',
   storageKey: 'dugout_pos_v1',
-  vence: '2026-12-27',   // Cambia esta fecha según tu licencia (AAAA-MM-DD)
+  vence: '2027-01-25',   // Cambia esta fecha según tu licencia (AAAA-MM-DD)
   avisoDias: 5,
-  whatsapp: '76049328'
+  whatsapp: '50588888888'
 };
 
 var DEFAULT_PRODS = [
@@ -477,18 +346,8 @@ function render() {
   if (VIEW === 'caja') { app.innerHTML = aviso + vCaja(); return; }
 }
 
-  function vMesas() {
+function vMesas() {
   var openCount = S.mesas.filter(function(m){ return mesaTotal(m) > 0; }).length;
-  var lista = SOLO_ABIERTAS
-    ? S.mesas.filter(function(m){ return mesaTotal(m) > 0; })
-    : S.mesas;
-  var tagFiltro = SOLO_ABIERTAS ? ' · Solo abiertas' : '';
-  var h = '<div class="top-sticky"><div class="hdr"><h1>' + CONFIG.nombre + '</h1><span class="badge">' + openCount + ' abiertas' + tagFiltro + '</span></div></div>';
-  h += '<div class="grid-mesas">';
-  if (SOLO_ABIERTAS && !lista.length) {
-    h += '<div style="grid-column:1/-1;text-align:center;color:#aaa;padding:24px 0">No hay mesas abiertas ahorita.</div>';
-  }
-  lista.forEach(function(m){
   var h = '<div class="top-sticky"><div class="hdr"><h1>' + CONFIG.nombre + '</h1><span class="badge">' + openCount + ' abiertas</span></div></div>';
   h += '<div class="grid-mesas">';
   S.mesas.forEach(function(m){
@@ -509,8 +368,8 @@ function render() {
          '<div class="mt">Quitar última</div>' +
        '</div>';
   h += '</div>';
-  return h;)
-
+  return h;
+}
 
 function agregarMesa() {
   var mesasNormales = S.mesas.filter(function(m){ return m.tipo !== 'barra'; });
@@ -749,34 +608,7 @@ function cerrarCaja() {
   save();
   render();
 }
-var SOLO_ABIERTAS = false;
 
-function toggleFab() {
-  document.getElementById('fabMenu').classList.toggle('open');
-  document.getElementById('fabBtn').classList.toggle('open');
-}
-
-function fabAccion(tipo) {
-  toggleFab();
-  if (tipo === 'abiertas') {
-    SOLO_ABIERTAS = !SOLO_ABIERTAS;
-    var btn = document.getElementById('fabFiltro');
-    if (btn) {
-      btn.classList.toggle('active', SOLO_ABIERTAS);
-      btn.textContent = SOLO_ABIERTAS ? 'Ver todas' : 'Solo abiertas';
-    }
-    goView('mesas');
-  } else if (tipo === 'mesa') {
-    SOLO_ABIERTAS = false;
-    var b = document.getElementById('fabFiltro');
-    if (b) { b.classList.remove('active'); b.textContent = 'Solo abiertas'; }
-    VIEW = 'mesas';
-    CUR_MESA = null;
-    agregarMesa();
-  } else if (tipo === 'caja') {
-    goView('caja');
-  }
-}
 render();
 </script>
 </body>
