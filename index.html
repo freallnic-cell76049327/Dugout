@@ -477,7 +477,6 @@ function render() {
   if (VIEW === 'caja') { app.innerHTML = aviso + vCaja(); return; }
 }
 
-function vMesas() {
   function vMesas() {
   var openCount = S.mesas.filter(function(m){ return mesaTotal(m) > 0; }).length;
   var lista = SOLO_ABIERTAS
@@ -510,7 +509,7 @@ function vMesas() {
          '<div class="mt">Quitar última</div>' +
        '</div>';
   h += '</div>';
-  return h;
+  return h;)
 
 
 function agregarMesa() {
