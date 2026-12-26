@@ -244,15 +244,17 @@ function go(v){
 function openMesa(id){ CUR_MESA = id; PROP_ON = false; render(); }
 
 function pendingKitchen(m){
+  var soloCocina = ['taj', 'can', 'alas', 'pla'];
   var out = [];
   (m.items||[]).forEach(function(i){
+    var p = getP(i.id);
+    if(!p || soloCocina.indexOf(p.cat) === -1) return;
     var sent = (m.sent && m.sent[i.id]) || 0;
     var diff = i.q - sent;
     if(diff > 0) out.push({id:i.id, name:i.name, q:diff, note:i.note||''});
   });
   return out;
 }
-
 function addQty(pid, d){
   var m = mesa(), p = getP(pid);
   if(!m || !p) return;
@@ -728,9 +730,19 @@ function editProd(id){
   showM(mHead('Editar '+p.name)+
     '<label class="muted">Precio (C$)</label><input class="inp" type="number" id="epP" value="'+p.price+'">'+
     '<label class="muted">Unidades por caja</label><input class="inp" type="number" id="epU" value="'+(p.u||1)+'">'+
-    '<div class="row2"><button class="btn sec" onclick="closeM()">Cancelar</button><button class="btn" onclick="saveEditProd(\''+id+'\')">Guardar</button></div>');
+    '<div class="row2"><button class="btn sec" onclick="closeM()">Cancelar</button><button class="btn" onclick="saveEditProd(\''+id+'\')">Guardar</button></div>'+
+    '<button class="btn bad" style="margin-top:8px" onclick="delProd(\''+id+'\')">Eliminar producto</button>');
 }
-function saveEditProd(id){
+
+function delProd(id){
+  var p = getP(id);
+  if(!p) return;
+  showConfirm('Eliminar producto', '¿Seguro que quieres eliminar <strong>'+p.name+'</strong>?', function(){
+    S.prods = S.prods.filter(function(x){ return x.id !== id; });
+    save();
+    render();
+  });
+}function saveEditProd(id){
   var p = getP(id);
   p.price = parseFloat(document.getElementById('epP').value)||0;
   p.u = parseInt(document.getElementById('epU').value,10)||1;
