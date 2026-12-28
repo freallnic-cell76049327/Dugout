@@ -243,7 +243,12 @@ function loadState(){
 var S = loadState();
 var VIEW = 'mesas', CUR_MESA = null, CUR_CAT = 'nac', LASTK = [];
 var PROP_ON = false, PROP_PCT = 10, SOLO_ABIERTAS = false;
-function save(){ localStorage.setItem(CONFIG.key, JSON.stringify(S)); }
+function save(){
+  localStorage.setItem(CONFIG.key, JSON.stringify(S));
+  if(typeof guardarMesasNube === "function")  guardarMesasNube(S.mesas);
+  if(typeof guardarConteoNube === "function") guardarConteoNube(S.conteo);
+  if(typeof guardarCajaNube === "function")   guardarCajaNube(S.ventas);
+}
 function fmt(n){ return 'C$' + Math.round(n||0).toLocaleString('es-NI'); }
 function num(n){ return Math.round(n||0).toLocaleString('es-NI'); }
 function getP(id){ return S.prods.find(function(p){return p.id===id}); }
