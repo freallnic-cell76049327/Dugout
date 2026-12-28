@@ -105,6 +105,8 @@ table.cnt td{padding:5px 2px;text-align:center;border-bottom:1px solid #241c15}
 .nav{position:fixed;bottom:0;left:0;right:0;background:#14110e;border-top:1px solid #332920;display:flex;justify-content:space-around;padding:6px 4px;z-index:30}
 .nav button{background:transparent;border:0;color:var(--mute);padding:8px 12px;border-radius:10px;font-size:13px;font-weight:600;flex:1;max-width:110px}
 .nav button.on{background:var(--gold);color:var(--gold-tx)}
+.nav .solo-admin{display:none}
+.nav .solo-admin.unlocked{display:block}
 
 /* === BOTÓN FLOTANTE: TAPA DE TOÑA === */
 .fab-wrap{position:fixed;right:16px;bottom:74px;z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
@@ -161,9 +163,9 @@ table.cnt td{padding:5px 2px;text-align:center;border-bottom:1px solid #241c15}
 
 <nav class="nav noprint" id="nav">
   <button data-v="mesas" class="nav-btn on" onclick="go('mesas')">Mesas</button>
-  <button data-v="conteo" onclick="go('conteo')">Conteo</button>
-  <button data-v="productos" onclick="go('productos')">Productos</button>
-  <button data-v="caja" onclick="go('caja')">Caja</button>
+  <button data-v="conteo" class="nav-btn solo-admin" onclick="go('conteo')">Conteo</button>
+  <button data-v="productos" class="nav-btn solo-admin" onclick="go('productos')">Productos</button>
+  <button data-v="caja" class="nav-btn solo-admin" onclick="go('caja')">Caja</button>
 </nav>
 
 <div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeM()">
@@ -182,10 +184,30 @@ var CONFIG = {
   cocinaWa: '',
   duenoWa: '',
   mesas: 15,
-  meseros: ['Mesero 1', 'Mesero 2', 'Barra', 'Salón']
+  meseros: ['Mesero 1', 'Mesero 2', 'Barra', 'Salón'],
+  pinAdmin: '1234'
 };
-  pinAdmin: "1234", // PIN para entrar a Conteo, Productos, Caja y +/- Mesas
-    <button class="nav-btn active" onclick="go('mesas')">Mesas</button>
+var ES_ADMIN = sessionStorage.getItem('dugout_admin') === '1';
+
+function actualizarBotonesAdmin(){
+  document.querySelectorAll('#nav .solo-admin').forEach(function(b){
+    b.classList.toggle('unlocked', ES_ADMIN);
+  });
+}
+
+function autorizarAdmin(callback){
+  var pin = window.prompt('PIN de administrador');
+  if(pin === CONFIG.pinAdmin){
+    ES_ADMIN = true;
+    sessionStorage.setItem('dugout_admin', '1');
+    actualizarBotonesAdmin();
+    if(typeof callback === 'function') callback();
+  }else if(pin !== null){
+    alert('PIN incorrecto');
+  }
+}
+actualizarBotonesAdmin();
+
 var CATS = [
   ['nac',  'Cervezas nacionales',      'Cerveza Nac.', 0, 1],
   ['intl', 'Cervezas internacionales', 'Cerveza Int.', 0, 1],
@@ -273,6 +295,10 @@ function showConfirm(titulo, texto, fn){
 }
 
 function go(v){
+  if((v==='conteo'||v==='productos'||v==='caja') && !ES_ADMIN){
+    autorizarAdmin(function(){ go(v); });
+    return;
+  }
   VIEW = v; CUR_MESA = null;
   document.querySelectorAll('#nav button').forEach(function(b){ b.classList.toggle('on', b.dataset.v===v); });
   render();
@@ -380,6 +406,10 @@ function vMesas(){
   return h;
 }
 function agregarMesa(){
+  if(!ES_ADMIN){
+    autorizarAdmin(agregarMesa);
+    return;
+  }
   var maxId = S.mesas.reduce(function(mx, m){ return Math.max(mx, m.id || 0); }, 0);
   var nextId = maxId + 1;
   S.mesas.push({
@@ -394,6 +424,10 @@ function agregarMesa(){
 }
 
 function quitarMesa(){
+  if(!ES_ADMIN){
+    autorizarAdmin(quitarMesa);
+    return;
+  }
   if (S.mesas.length <= 1) return;
   var ultima = S.mesas[S.mesas.length - 1];
   if (mesaTotal(ultima) > 0) {
@@ -1052,10 +1086,7 @@ function checkLicencia(){
         '<p class="muted" style="margin:0 0 16px">Tus datos y ventas siguen guardados en este dispositivo. Para reactivar el sistema, solicita la renovación.</p>'+
         (CONFIG.contacto ? '<button class="btn ok" onclick="wspGo(\'Hola, quiero renovar la licencia de '+CONFIG.nombre+'\',\''+CONFIG.contacto+'\')">Renovar por WhatsApp</button>' : '')+
       '</div>';
-    return false;<button class="nav-btn solo-admin" onclick="go('conteo')">Conteo</button>
-<button class="nav-btn solo-admin" onclick="go('productos')">Productos</button>
-<button class="nav-btn solo-admin" onclick="go('caja')">Caja</button>
-
+    return false;
   }
 
   // Si faltan pocos días: prepara el aviso amarillo
