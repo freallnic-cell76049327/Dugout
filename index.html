@@ -1127,7 +1127,67 @@ render();
     document.addEventListener("DOMContentLoaded", conectarDugoutEnVivo);
   } else {
     conectarDugoutEnVivo();
+  }// --- AVISO EN VIVO DE NUEVOS PEDIDOS PARA CAJA/ADMIN ---
+var _ultimosPendientes = 0;
+
+// Sonido corto tipo campana (din-don) sin necesitar archivos MP3 externos
+function sonarCampanaPedido() {
+  try {
+    var ctx = new (window.AudioContext || window.webkitAudioContext)();
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(880, ctx.currentTime); // Nota alta
+    osc.frequency.exponentialRampToValueAtTime(660, ctx.currentTime + 0.18);
+    gain.gain.setValueAtTime(0.25, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.45);
+  } catch (e) {}
+}
+
+// Actualizar el globito rojo en el botón de Mesas
+function actualizarAvisosPedidos() {
+  if (typeof S === "undefined" || !Array.isArray(S.mesas)) return;
+  var pendientes = S.mesas.filter(function(m) { return m.nuevoPedido === true; }).length;
+
+  // Buscar el botón de la barra inferior que lleva a Mesas
+  var btnMesas = document.querySelector(".nav-btn[onclick*=\"'mesas'\"]");
+  if (btnMesas) {
+    var old = btnMesas.querySelector(".badge-pedido");
+    if (old) old.remove();
+    if (pendientes > 0) {
+      var b = document.createElement("span");
+      b.className = "badge-pedido";
+      b.textContent = pendientes;
+      btnMesas.appendChild(b);
+    }
   }
+
+  // Solo suena si hay más pedidos nuevos que antes Y el usuario es Admin/Caja
+  var esAdmin = (typeof ROL !== "undefined" && ROL === "admin");
+  if (pendientes > _ultimosPendientes && esAdmin) {
+    sonarCampanaPedido();
+  }
+  _ultimosPendientes = pendientes;
+}
+
+// Llamar cuando el MESERO agrega un producto a una mesa
+function marcarPedidoNuevo(mesaObj) {
+  if (!mesaObj) return;
+  mesaObj.nuevoPedido = true;
+  mesaObj.ultimoPedido = Date.now();
+}
+
+// Llamar cuando el CAJERO abre una mesa para revisarla
+function marcarPedidoVisto(mesaObj) {
+  if (!mesaObj || !mesaObj.nuevoPedido) return;
+  mesaObj.nuevoPedido = false;
+  if (typeof save === "function") save();
+}
 </script>
+  
 </body>
 </html>
