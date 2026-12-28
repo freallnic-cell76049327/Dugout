@@ -243,7 +243,6 @@ function loadState(){
 var S = loadState();
 var VIEW = 'mesas', CUR_MESA = null, CUR_CAT = 'nac', LASTK = [];
 var PROP_ON = false, PROP_PCT = 10, SOLO_ABIERTAS = false;
-
 function save(){ localStorage.setItem(CONFIG.key, JSON.stringify(S)); }
 function fmt(n){ return 'C$' + Math.round(n||0).toLocaleString('es-NI'); }
 function num(n){ return Math.round(n||0).toLocaleString('es-NI'); }
@@ -1049,6 +1048,81 @@ function checkLicencia(){
   return true;
 }
 render();
+</script>
+  <!-- Scripts de Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyCX1LMpfZH71AzY5dVGJCStWZ2dLSG9wQQ",
+    authDomain: "pos-bares-nicaragua.firebaseapp.com",
+    projectId: "pos-bares-nicaragua",
+    storageBucket: "pos-bares-nicaragua.firebasestorage.app",
+    messagingSenderId: "610730783327",
+    appId: "1:610730783327:web:f9a3aa11fca9f89f34a1ea"
+  };
+
+  if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+  }
+  const db = firebase.firestore();
+
+  // Referencias separadas para DUGOUT
+  const refBase     = db.collection("bares").doc("dugout").collection("datos");
+  const refCatalogo = refBase.doc("catalogo");
+  const refMesas    = refBase.doc("mesas");
+  const refConteo   = refBase.doc("conteo");
+  const refCaja     = refBase.doc("caja");
+
+  // --- FUNCIONES PARA GUARDAR EN LA NUBE ---
+  function guardarMesasNube(listaMesas) {
+    refMesas.set({ mesas: listaMesas, actualizado: new Date().toISOString() })
+      .catch(e => console.error("Error guardando mesas Dugout:", e));
+  }
+
+  function guardarConteoNube(datosConteo) {
+    refConteo.set({ conteo: datosConteo, actualizado: new Date().toISOString() })
+      .catch(e => console.error("Error guardando conteo Dugout:", e));
+  }
+
+  function guardarCajaNube(datosCaja) {
+    refCaja.set({ caja: datosCaja, actualizado: new Date().toISOString() })
+      .catch(e => console.error("Error guardando caja Dugout:", e));
+  }
+
+  // --- ESCUCHAR EN TIEMPO REAL ---
+  function conectarDugoutEnVivo() {
+    refMesas.onSnapshot((doc) => {
+      if (doc.exists && Array.isArray(doc.data().mesas)) {
+        if (typeof S !== "undefined") { S.mesas = doc.data().mesas; }
+        localStorage.setItem(CONFIG.key, JSON.stringify(S));
+        if (typeof render === "function") render();
+      }
+    });
+
+    refConteo.onSnapshot((doc) => {
+      if (doc.exists && doc.data().conteo !== undefined) {
+        if (typeof S !== "undefined") { S.conteo = doc.data().conteo; }
+        localStorage.setItem(CONFIG.key, JSON.stringify(S));
+        if (typeof render === "function") render();
+      }
+    });
+
+    refCaja.onSnapshot((doc) => {
+      if (doc.exists && doc.data().caja !== undefined) {
+        if (typeof S !== "undefined") { S.ventas = doc.data().caja; }
+        localStorage.setItem(CONFIG.key, JSON.stringify(S));
+        if (typeof render === "function") render();
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", conectarDugoutEnVivo);
+  } else {
+    conectarDugoutEnVivo();
+  }
 </script>
 </body>
 </html>
