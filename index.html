@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Dugout · POS</title>
 <link rel="manifest" href="manifest.json">
+<link rel="icon" href="dg-192.png">
 <meta name="theme-color" content="#14110f">
 <style>
 :root{
@@ -198,7 +199,16 @@ var DEF_PRODS = [
 function loadState(){
   try{
     var s = JSON.parse(localStorage.getItem(CONFIG.key));
-    if(s && s.prods && s.mesas) return s;
+    if(s && Array.isArray(s.prods) && Array.isArray(s.mesas)){
+      s.seq = Number(s.seq) || 0;
+      s.conteo = s.conteo && typeof s.conteo==='object' ? s.conteo : {};
+      s.ventas = Array.isArray(s.ventas) ? s.ventas : [];
+      s.mesas.forEach(function(m){
+        m.items = Array.isArray(m.items) ? m.items : [];
+        m.sent = m.sent && typeof m.sent==='object' ? m.sent : {};
+      });
+      return s;
+    }
   }catch(e){}
   var mesas = [];
   for(var i=1;i<=CONFIG.mesas;i++) mesas.push({id:i, n:'Mesa '+i, mesero:'', items:[], sent:{}});
@@ -215,9 +225,20 @@ var S = loadState();
 var VIEW = 'mesas', CUR_MESA = null, CUR_CAT = 'nac', LASTK = [];
 var PROP_ON = false, PROP_PCT = 10, SOLO_ABIERTAS = false;
 
-function save(){ localStorage.setItem(CONFIG.key, JSON.stringify(S)); }
+function save(){
+  try{
+    localStorage.setItem(CONFIG.key, JSON.stringify(S));
+  }catch(e){
+    console.error('No se pudo guardar el estado local', e);
+  }
+}
 function fmt(n){ return 'C$' + Math.round(n||0).toLocaleString('es-NI'); }
 function num(n){ return Math.round(n||0).toLocaleString('es-NI'); }
+function esc(v){
+  return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
 function getP(id){ return S.prods.find(function(p){return p.id===id}); }
 function mesa(){ return S.mesas.find(function(m){return m.id===CUR_MESA}); }
 function mesaTotal(m){ return (m.items||[]).reduce(function(a,i){return a + i.q*i.price}, 0); }
@@ -268,7 +289,7 @@ function addQty(pid, d){
 }
 
 function openSrvPrice(p){
-  showM(mHead(p.name+' · Precio')+
+  showM(mHead(esc(p.name)+' · Precio')+
     '<label class="muted">Precio a cobrar (C$)</label>'+
     '<input class="inp" type="number" id="srvPr" value="'+p.price+'">'+
     '<div class="row2"><button class="btn sec" onclick="closeM()">Cancelar</button>'+
@@ -316,9 +337,9 @@ function vMesas(){
   lista.forEach(function(m){
     var t = mesaTotal(m);
     h += '<div class="mesa-card '+(t>0?'open':'')+'" onclick="openMesa('+m.id+')">'+
-         '<div class="mn">'+m.n+'</div>'+
+         '<div class="mn">'+esc(m.n)+'</div>'+
          '<div class="mt">'+(t>0?fmt(t):'Libre')+'</div>'+
-         (m.mesero?'<div class="mm">'+m.mesero+'</div>':'')+
+         (m.mesero?'<div class="mm">'+esc(m.mesero)+'</div>':'')+
          '</div>';
   });
   h += '<div class="mesa-card" onclick="agregarMesa()" style="border-style:dashed;opacity:.9;display:flex;flex-direction:column;justify-content:center;align-items:center">' +
@@ -362,14 +383,14 @@ function vMesa(){
   var h = '<div class="top-sticky">'+
     '<div class="hdr">'+
       '<button class="btn sec sm" onclick="CUR_MESA=null;render()">‹ Mesas</button>'+
-      '<h1>'+m.n+'</h1>'+
+      '<h1>'+esc(m.n)+'</h1>'+
       '<span class="tot">'+fmt(t)+'</span>'+
     '</div>'+
     '<div class="row2" style="margin-top:0">'+
-      '<input class="sel" type="text" value="'+m.n+'" placeholder="Ej: Pelón" onchange="setNombreMesa(this.value)">'+
+      '<input class="sel" type="text" value="'+esc(m.n)+'" placeholder="Ej: Pelón" onchange="setNombreMesa(this.value)">'+
       '<select class="sel" onchange="setMesero(this.value)">'+
         '<option value="">-- Mesero --</option>'+
-        CONFIG.meseros.map(function(ms){return '<option '+(m.mesero===ms?'selected':'')+'>'+ms+'</option>'}).join('')+
+        CONFIG.meseros.map(function(ms){return '<option '+(m.mesero===ms?'selected':'')+'>'+esc(ms)+'</option>'}).join('')+
       '</select>'+
     '</div>'+
     '<button class="btn" onclick="openCuenta()">Ver cuenta y cobrar · '+fmt(t)+'</button>'+
@@ -390,7 +411,7 @@ function vMesa(){
     var it = m.items.find(function(x){return x.id===p.id});
     var q = it ? it.q : 0;
     h += '<div class="pr">'+
-      '<div class="pr-info"><div class="pr-name">'+p.name+'</div><div class="pr-price">'+fmt(it?it.price:p.price)+'</div></div>'+
+      '<div class="pr-info"><div class="pr-name">'+esc(p.name)+'</div><div class="pr-price">'+fmt(it?it.price:p.price)+'</div></div>'+
       '<div class="q">'+
         '<button onclick="addQty(\''+p.id+'\',-1)">−</button>'+
         '<span>'+q+'</span>'+
@@ -411,7 +432,7 @@ function openCocina(){
   pk.forEach(function(i){ txt += i.q+'  '+i.name+'\n'; if(i.note) txt += '   >> '+i.note+'\n'; });
   txt += '------------------';
   showM(mHead('Comanda de cocina')+
-    '<div class="pre-ticket">'+txt+'</div>'+
+    '<div class="pre-ticket">'+esc(txt)+'</div>'+
     '<div class="row2 noprint">'+
       '<button class="btn" onclick="window.print()">Imprimir</button>'+
       '<button class="btn ok" onclick="wspK()">Enviar por WhatsApp</button>'+
@@ -442,7 +463,7 @@ function openMover(){
   var opts = S.mesas.filter(function(x){return x.id!==CUR_MESA}).map(function(x){
     return '<option value="'+x.id+'">'+x.n+(mesaTotal(x)>0?' ('+fmt(mesaTotal(x))+')':' (Libre)')+'</option>';
   }).join('');
-  showM(mHead('Cambiar o juntar '+mesa().n)+
+  showM(mHead('Cambiar o juntar '+esc(mesa().n))+
     '<label class="muted">Mesa destino</label>'+
     '<select class="inp" id="destMesa">'+opts+'</select>'+
     '<div class="row2"><button class="btn sec" onclick="closeM()">Cancelar</button>'+
@@ -481,12 +502,12 @@ function openCuenta(){
   if(PROP_ON) txt += 'PROPINA ('+PROP_PCT+'%): '+num(prop)+'\n';
   txt += 'TOTAL: '+fmt(tot)+'\n\n'+CONFIG.pie;
 
-  showM(mHead('Cuenta · '+m.n)+
+  showM(mHead('Cuenta · '+esc(m.n))+
     '<div class="row2 noprint" style="margin-bottom:8px">'+
       '<button class="btn '+(PROP_ON?'sec':'')+'" onclick="toggleProp(false)">Sin propina</button>'+
       '<button class="btn '+(PROP_ON?'':'sec')+'" onclick="toggleProp(true)">Con propina ('+PROP_PCT+'%)</button>'+
     '</div>'+
-    '<div class="pre-ticket">'+txt+'</div>'+
+    '<div class="pre-ticket">'+esc(txt)+'</div>'+
     '<div class="row2 noprint">'+
       '<button class="btn sec" onclick="window.print()">Imprimir</button>'+
       '<button class="btn ok" onclick="wspCuenta()">WhatsApp</button>'+
@@ -567,14 +588,17 @@ function cobrar(metodo, efVal, tjVal){
 }
 
 // === CONTEO FÍSICO CON CAJAS + SUELTAS, WHATSAPP Y EXCEL (.CSV) ===
-function soldUnits(pid){
-  var total = 0;
+function soldUnitsByProduct(){
+  var totals = {};
   S.ventas.forEach(function(v){
-    (v.items||[]).forEach(function(i){ if(i.id===pid) total += i.q; });
+    (v.items||[]).forEach(function(i){
+      totals[i.id] = (totals[i.id]||0) + (Number(i.q) || 0);
+    });
   });
-  return total;
+  return totals;
 }
 function vConteo(){
+  var sold = soldUnitsByProduct();
   var h = '<div class="top-sticky"><div class="hdr"><h1>Conteo físico</h1><span class="muted">Turno desde '+S.inicioTurno+'</span></div>'+
           '<div class="muted">Toca Inicio, +Compra o Final para usar Cajas + Sueltas.</div>'+
           '<div class="row2" style="margin-top:6px">'+
@@ -591,11 +615,11 @@ function vConteo(){
     lista.forEach(function(p){
       var c = S.conteo[p.id] || {};
       var ini = c.ini||0, com = c.com||0, fin = (c.fin===undefined?null:c.fin);
-      var vend = soldUnits(p.id);
+      var vend = sold[p.id]||0;
       var dif = (fin===null) ? '—' : (fin - (ini + com - vend));
       var difCls = (typeof dif==='number') ? (dif<0?'neg':(dif>0?'pos':'')) : '';
       h += '<tr>'+
-        '<td><strong>'+p.name+'</strong>'+(p.u>1?'<div class="muted">x'+p.u+'/caja</div>':'')+'</td>'+
+        '<td><strong>'+esc(p.name)+'</strong>'+(p.u>1?'<div class="muted">x'+p.u+'/caja</div>':'')+'</td>'+
         '<td><button class="cnt-btn" onclick="openBoxCalc(\''+p.id+'\',\'ini\',\'Inicio\')">'+(c.ini!==undefined?ini:'')+(c.iniNote?'<small>'+c.iniNote+'</small>':'')+'</button></td>'+
         '<td><button class="cnt-btn" onclick="openBoxCalc(\''+p.id+'\',\'com\',\'+Compra\')">'+(c.com!==undefined?com:'')+(c.comNote?'<small>'+c.comNote+'</small>':'')+'</button></td>'+
         '<td>'+vend+'</td>'+
@@ -613,7 +637,7 @@ function openBoxCalc(pid, field, label){
   var cur = c[field] || 0;
   var curCaj = u>1 ? Math.floor(cur/u) : 0;
   var curSue = u>1 ? (cur % u) : cur;
-  showM(mHead(p.name+' · '+label)+
+  showM(mHead(esc(p.name)+' · '+esc(label))+
     (u>1 ? '<label class="muted">Cajas (x'+u+' unidades c/u)</label>'+
            '<input class="inp" type="number" id="bcCaj" value="'+(curCaj||'')+'" oninput="updBoxCalc('+u+')">' : '<input type="hidden" id="bcCaj" value="0">')+
     '<label class="muted">Unidades sueltas</label>'+
@@ -637,6 +661,7 @@ function saveBoxCalc(pid, field, u){
 }
 
 function wspConteo(){
+  var sold = soldUnitsByProduct();
   var L = [
     '*CONTEO FÍSICO - '+CONFIG.nombre+'*',
     'Turno desde: '+S.inicioTurno,
@@ -647,7 +672,7 @@ function wspConteo(){
   S.prods.filter(function(p){return p.inv}).forEach(function(p){
     var c = S.conteo[p.id] || {};
     var ini = c.ini||0, com = c.com||0, fin = (c.fin===undefined?null:c.fin);
-    var vend = soldUnits(p.id);
+    var vend = sold[p.id]||0;
     if(ini===0 && com===0 && vend===0 && fin===null) return;
     var dif = (fin===null) ? '—' : (fin - (ini + com - vend));
     var iniS = ini + (c.iniNote?' ('+c.iniNote+')':'');
@@ -665,11 +690,12 @@ function wspConteo(){
 }
 
 function exportConteoCSV(){
+  var sold = soldUnitsByProduct();
   var rows = [['Producto','Factor_Caja','Inicio_U','Inicio_Cajas','Compra_U','Compra_Cajas','Vendido_U','Final_U','Final_Cajas','Diferencia_U']];
   S.prods.filter(function(p){return p.inv}).forEach(function(p){
     var c = S.conteo[p.id] || {};
     var ini = c.ini||0, com = c.com||0, fin = (c.fin===undefined?'':c.fin);
-    var vend = soldUnits(p.id);
+    var vend = sold[p.id]||0;
     var dif = (fin==='') ? '' : (fin - (ini + com - vend));
     rows.push([
       '"'+p.name.replace(/"/g,'""')+'"',
@@ -683,6 +709,7 @@ function exportConteoCSV(){
   var f = new Date().toISOString().slice(0,10);
   a.download = 'conteo_dugout_'+f+'.csv';
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
 }
 
 // === PRODUCTOS ===
@@ -696,7 +723,7 @@ function vProds(){
     h += '<div class="muted" style="color:var(--gold);font-weight:700;margin:10px 4px 4px">'+cat[1]+'</div>';
     lista.forEach(function(p){
       h += '<div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:9px 10px;margin:6px 0">'+
-        '<div><strong>'+p.name+'</strong><div class="muted">'+fmt(p.price)+(p.inv?' · Inv x'+p.u:' · Sin inv')+'</div></div>'+
+        '<div><strong>'+esc(p.name)+'</strong><div class="muted">'+fmt(p.price)+(p.inv?' · Inv x'+p.u:' · Sin inv')+'</div></div>'+
         '<button class="btn sec sm" onclick="editProd(\''+p.id+'\')">Editar</button></div>';
     });
   });
@@ -727,7 +754,7 @@ function saveNewProd(){
 }
 function editProd(id){
   var p = getP(id);
-  showM(mHead('Editar '+p.name)+
+  showM(mHead('Editar '+esc(p.name))+
     '<label class="muted">Precio (C$)</label><input class="inp" type="number" id="epP" value="'+p.price+'">'+
     '<label class="muted">Unidades por caja</label><input class="inp" type="number" id="epU" value="'+(p.u||1)+'">'+
     '<div class="row2"><button class="btn sec" onclick="closeM()">Cancelar</button><button class="btn" onclick="saveEditProd(\''+id+'\')">Guardar</button></div>'+
@@ -737,7 +764,7 @@ function editProd(id){
 function delProd(id){
   var p = getP(id);
   if(!p) return;
-  showConfirm('Eliminar producto', '¿Seguro que quieres eliminar <strong>'+p.name+'</strong>?', function(){
+  showConfirm('Eliminar producto', '¿Seguro que quieres eliminar <strong>'+esc(p.name)+'</strong>?', function(){
     S.prods = S.prods.filter(function(x){ return x.id !== id; });
     save();
     render();
@@ -805,7 +832,7 @@ function vCaja(){
       var det = v.metodo==='Mixto' ? ('Mixto (Ef '+fmt(v.efectivo)+' / Tj '+num(v.tarjeta)+')') : v.metodo;
       var noLabel = v.no ? ('No. '+v.no+' ') : '';
       h += '<div onclick="reimprimirVenta('+realIdx+')" style="cursor:pointer;padding:9px 8px;margin:6px 0;background:var(--sf2);border:1px solid #3c3127;border-radius:8px">'+
-        '<strong style="color:var(--gold)">'+noLabel+'</strong><strong>'+v.mesa+'</strong>'+
+        '<strong style="color:var(--gold)">'+esc(noLabel)+'</strong><strong>'+esc(v.mesa)+'</strong>'+
         '<span style="float:right;color:var(--gold);font-weight:700">'+fmt(v.total)+'</span>'+
         '<div class="muted">'+(v.hora||v.fecha)+' · '+(v.mesero||'Sin mesero')+' · '+det+(v.propina?' · Propina '+num(v.propina):'')+'</div>'+
       '</div>';
@@ -842,7 +869,7 @@ function reimprimirVenta(idx){
   if(v.propina) txt += 'PROPINA: '+num(v.propina)+'\n';
   txt += 'TOTAL: '+fmt(v.total)+'\nPAGO: '+v.metodo+'\n\n'+CONFIG.pie;
   showM(mHead('Reimprimir · '+(v.no?'No. '+v.no:'Cuenta'))+
-    '<div class="pre-ticket">'+txt+'</div>'+
+    '<div class="pre-ticket">'+esc(txt)+'</div>'+
     '<button class="btn noprint" onclick="window.print()">Imprimir copia</button>');
 }
 
@@ -859,7 +886,7 @@ function printInforme(){
     'Cuentas: '+S.ventas.length+'\nEfectivo: '+fmt(ef)+'\nTarjeta: '+num(tj)+'\nPropinas: '+num(prop)+'\nTOTAL: '+fmt(tot)+'\n--------------------------\nPOR MESERO:\n';
   Object.keys(porMesero).forEach(function(k){ txt += k+': '+fmt(porMesero[k])+'\n'; });
   showM(mHead('Informe de ventas de hoy')+
-    '<div class="pre-ticket">'+txt+'</div>'+
+    '<div class="pre-ticket">'+esc(txt)+'</div>'+
     '<button class="btn noprint" onclick="window.print()">Imprimir informe</button>');
 }
 
@@ -887,6 +914,7 @@ function exportVentasCSV(){
   a.href = URL.createObjectURL(blob);
   a.download = 'ventas_dugout_'+new Date().toISOString().slice(0,10)+'.csv';
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
 }
 
 function descargarRespaldo(){
@@ -896,6 +924,7 @@ function descargarRespaldo(){
   a.href = URL.createObjectURL(blob);
   a.download = 'respaldo_dugout_'+new Date().toISOString().slice(0,10)+'.json';
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
 }
 
 function restaurarRespaldo(input){
@@ -917,6 +946,7 @@ function restaurarRespaldo(input){
 }
 
 function wspCierre(){
+  var sold = soldUnitsByProduct();
   var tot=0, ef=0, tj=0, prop=0, difs=[];
   S.ventas.forEach(function(v){
     tot += v.total;
@@ -927,7 +957,7 @@ function wspCierre(){
   S.prods.filter(function(p){return p.inv}).forEach(function(p){
     var c = S.conteo[p.id];
     if(c && c.fin!==undefined){
-      var d = c.fin - ((c.ini||0) + (c.com||0) - soldUnits(p.id));
+      var d = c.fin - ((c.ini||0) + (c.com||0) - (sold[p.id]||0));
       if(d!==0) difs.push(p.name+': '+(d>0?'+':'')+d);
     }
   });
