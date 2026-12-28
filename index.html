@@ -296,7 +296,7 @@ function addQty(pid, d){
   if(!it && d>0){ it = {id:pid, name:p.name, price:p.price, q:0, note:''}; m.items.push(it); }
   if(!it) return;
   it.q += d;
-  if(it.q <= 0) m.items = m.items.filter(function(x){return x.id!==pid});
+  if(it.q <= 0) m.items = m.items.filter(function(x){return x.id!==pid});marcarPedidoNuevo(m);
   save(); render();
 }
 
@@ -1102,7 +1102,7 @@ render();
       if (doc.exists && Array.isArray(doc.data().mesas)) {
         if (typeof S !== "undefined") { S.mesas = doc.data().mesas; }
         localStorage.setItem(CONFIG.key, JSON.stringify(S));
-        if (typeof render === "function") render();
+        if (typeof render === "function") render();actualizarAvisosPedidos();
       }
     });
 
