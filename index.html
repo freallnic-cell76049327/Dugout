@@ -184,6 +184,11 @@ var CONFIG = {
   mesas: 15,
   meseros: ['Mesero 1', 'Mesero 2', 'Barra', 'Salón']
 };
+  pinAdmin: "1234", // PIN para entrar a Conteo, Productos, Caja y +/- Mesas
+    <button class="nav-btn active" onclick="go('mesas')">Mesas</button>
+<button class="nav-btn solo-admin" onclick="go('conteo')">Conteo</button>
+<button class="nav-btn solo-admin" onclick="go('productos')">Productos</button>
+<button class="nav-btn solo-admin" onclick="go('caja')">Caja</button>
 var CATS = [
   ['nac',  'Cervezas nacionales',      'Cerveza Nac.', 0, 1],
   ['intl', 'Cervezas internacionales', 'Cerveza Int.', 0, 1],
