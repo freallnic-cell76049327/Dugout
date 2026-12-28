@@ -160,7 +160,7 @@ table.cnt td{padding:5px 2px;text-align:center;border-bottom:1px solid #241c15}
 </div>
 
 <nav class="nav noprint" id="nav">
-  <button data-v="mesas" class="on" onclick="go('mesas')">Mesas</button>
+  <button data-v="mesas" class="nav-btn on" onclick="go('mesas')">Mesas</button>
   <button data-v="conteo" onclick="go('conteo')">Conteo</button>
   <button data-v="productos" onclick="go('productos')">Productos</button>
   <button data-v="caja" onclick="go('caja')">Caja</button>
@@ -248,6 +248,7 @@ function save(){
   if(typeof guardarMesasNube === "function")  guardarMesasNube(S.mesas);
   if(typeof guardarConteoNube === "function") guardarConteoNube(S.conteo);
   if(typeof guardarCajaNube === "function")   guardarCajaNube(S.ventas);
+  if(typeof actualizarAvisosPedidos === "function") actualizarAvisosPedidos();
 }
 function fmt(n){ return 'C$' + Math.round(n||0).toLocaleString('es-NI'); }
 function num(n){ return Math.round(n||0).toLocaleString('es-NI'); }
@@ -274,7 +275,13 @@ function go(v){
   document.querySelectorAll('#nav button').forEach(function(b){ b.classList.toggle('on', b.dataset.v===v); });
   render();
 }
-function openMesa(id){ CUR_MESA = id; PROP_ON = false; render(); }
+function openMesa(id){
+  CUR_MESA = id;
+  PROP_ON = false;
+  var m = mesa();
+  marcarPedidoVisto(m);
+  render();
+}
 
 function pendingKitchen(m){
   var soloCocina = ['taj', 'can', 'alas', 'pla'];
@@ -296,7 +303,8 @@ function addQty(pid, d){
   if(!it && d>0){ it = {id:pid, name:p.name, price:p.price, q:0, note:''}; m.items.push(it); }
   if(!it) return;
   it.q += d;
-  if(it.q <= 0) m.items = m.items.filter(function(x){return x.id!==pid});marcarPedidoNuevo(m);
+  if(it.q <= 0) m.items = m.items.filter(function(x){return x.id!==pid});
+  if(d > 0) marcarPedidoNuevo(m);
   save(); render();
 }
 
@@ -311,7 +319,11 @@ function openSrvPrice(p){
 function confirmSrv(pid){
   var val = parseFloat(document.getElementById('srvPr').value)||0;
   var m = mesa(), p = getP(pid);
-  if(m && p && val>=0){ m.items.push({id:pid, name:p.name, price:val, q:1, note:''}); save(); }
+  if(m && p && val>=0){
+    m.items.push({id:pid, name:p.name, price:val, q:1, note:''});
+    marcarPedidoNuevo(m);
+    save();
+  }
   closeM(); render();
 }
 
@@ -348,7 +360,7 @@ function vMesas(){
   }
   lista.forEach(function(m){
     var t = mesaTotal(m);
-    h += '<div class="mesa-card '+(t>0?'open':'')+'" onclick="openMesa('+m.id+')">'+
+    h += '<div class="mesa-card '+(t>0?'open ':'')+(m.nuevoPedido?'mesa-nueva':'')+'" onclick="openMesa('+m.id+')">'+
          '<div class="mn">'+m.n+'</div>'+
          '<div class="mt">'+(t>0?fmt(t):'Libre')+'</div>'+
          (m.mesero?'<div class="mm">'+m.mesero+'</div>':'')+
@@ -1166,8 +1178,8 @@ function actualizarAvisosPedidos() {
     }
   }
 
-  // Solo suena si hay más pedidos nuevos que antes Y el usuario es Admin/Caja
-  var esAdmin = (typeof ROL !== "undefined" && ROL === "admin");
+  // Suena cuando aumenta el número de pedidos pendientes.
+  var esAdmin = (typeof ROL === "undefined" || ROL === "admin" || ROL === "caja");
   if (pendientes > _ultimosPendientes && esAdmin) {
     sonarCampanaPedido();
   }
