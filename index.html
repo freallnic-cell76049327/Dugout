@@ -186,9 +186,6 @@ var CONFIG = {
 };
   pinAdmin: "1234", // PIN para entrar a Conteo, Productos, Caja y +/- Mesas
     <button class="nav-btn active" onclick="go('mesas')">Mesas</button>
-<button class="nav-btn solo-admin" onclick="go('conteo')">Conteo</button>
-<button class="nav-btn solo-admin" onclick="go('productos')">Productos</button>
-<button class="nav-btn solo-admin" onclick="go('caja')">Caja</button>
 var CATS = [
   ['nac',  'Cervezas nacionales',      'Cerveza Nac.', 0, 1],
   ['intl', 'Cervezas internacionales', 'Cerveza Int.', 0, 1],
@@ -1055,7 +1052,10 @@ function checkLicencia(){
         '<p class="muted" style="margin:0 0 16px">Tus datos y ventas siguen guardados en este dispositivo. Para reactivar el sistema, solicita la renovación.</p>'+
         (CONFIG.contacto ? '<button class="btn ok" onclick="wspGo(\'Hola, quiero renovar la licencia de '+CONFIG.nombre+'\',\''+CONFIG.contacto+'\')">Renovar por WhatsApp</button>' : '')+
       '</div>';
-    return false;
+    return false;<button class="nav-btn solo-admin" onclick="go('conteo')">Conteo</button>
+<button class="nav-btn solo-admin" onclick="go('productos')">Productos</button>
+<button class="nav-btn solo-admin" onclick="go('caja')">Caja</button>
+
   }
 
   // Si faltan pocos días: prepara el aviso amarillo
